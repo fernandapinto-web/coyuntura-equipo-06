@@ -24,157 +24,64 @@ Inflación en Chile, medida como la **variación interanual del Índice de Preci
 
 ¿En qué medida la incorporación de variables asociadas a la actividad económica, política monetaria y factores externos permite mejorar la proyección de la inflación interanual en Chile a 12 meses respecto de un modelo basado únicamente en su dinámica histórica?
 
-## Fuentes de datos
+## Fuentes y reproducción
 
-El proyecto utilizará principalmente datos provenientes de:
+Fuentes efectivas: 8 series BCCh (incluidas series del INE difundidas por la BDE) y 4 FRED. Corte: 2026-11-27. La base no se versiona. El dashboard es Python, no Power BI (guía Hito 3).
 
-- Banco Central de Chile (BDE)
-- Instituto Nacional de Estadísticas (INE)
-- FRED — Federal Reserve Bank of St. Louis
-- U.S. Energy Information Administration (EIA)
-
-## Metodología inicial
-
-Se comparará un modelo de series de tiempo **ARIMA/SARIMA** con un modelo alternativo que incorpore variables macroeconómicas explicativas.
-
-El proyecto seguirá el flujo:
-
-**API → SQL → Python → Power BI**
-
-y será desarrollado de manera reproducible utilizando **Git y GitHub**.
-
-## Estructura del repositorio
-
-```
-coyuntura-equipo-06/
-  README.md
-  requirements.txt     librerías de Python
-  .env.example         plantilla de claves
-  .gitignore
-  src/
-    config.py          catálogo de las 12 series y lectura de claves
-    extraccion.py      descarga desde las APIs del Banco Central y FRED
-    carga_db.py        crea la base de datos y carga las series
-    validar_db.py      audita cobertura, faltantes e integridad de SQLite
-  sql/
-    01_esquema.sql     tablas: series, temas, observaciones
-    02_consultas_ejemplo.sql
-    03_join_groupby.sql
-    04_series_jorge.sql
-    05_analisis_inflacion_chile.sql
-  notebooks/
-    01_pipeline_datos.ipynb
-    02_analisis_ejemplo.ipynb
-    03_analisis_coyuntura.ipynb
-    04_analisis_inflacion_chile.ipynb
-  data/
-    coyuntura.db       se genera con el script (no se sube a GitHub)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+# Completar BCCH_TOKEN y FRED_API_KEY en .env (no subir a GitHub).
+python src/carga_db.py --hasta 2026-11-27
+python src/validar_db.py
+python src/hito3.py --corte 2026-11-27
+streamlit run dashboard/app.py
 ```
 
-El pipeline de extracción y carga está adaptado del kit de inicio del curso. El catálogo de series (`src/config.py`) es el del equipo.
+Para reproducir con una base ya descargada, omitir únicamente carga_db.py. Las APIs pueden revisar series históricas: el corte no congela vintages. Los resultados entregados corresponden al snapshot validado el 27/11/2026. No usar modo demo.
 
-## Series utilizadas
+## Estructura
 
-| Variable | Código | Frecuencia | Fuente |
-|---|---|---|---|
-| IPC Chile (índice 2023=100, serie empalmada) | F074.IPC.IND.Z.EP23.C.M | Mensual | BCCh |
-| Tipo de cambio observado | F073.TCO.PRE.Z.D | Diaria | BCCh |
-| Tasa de Política Monetaria (TPM) | F022.TPM.TIN.D001.NO.Z.D | Diaria | BCCh |
-| Imacec | F032.IMC.IND.Z.Z.EP18.Z.Z.0.M | Mensual | BCCh |
-| Tasa de desocupación | F049.DES.TAS.INE9.10.M | Mensual | BCCh / INE |
-| Índice de remuneraciones (var. anual) | G049.RMM.V12.INE23.NE.M | Mensual | BCCh / INE |
-| Petróleo WTI | F019.PPB.PRE.41B.M | Mensual | BCCh |
-| Cobre refinado BML | F019.PPB.PRE.100.D | Diaria | BCCh |
-| IPC de Estados Unidos | CPIAUCSL | Mensual | FRED |
-| Tasa Fed Funds | FEDFUNDS | Mensual | FRED |
-| Índice de precios al productor (EE.UU.) | PPIACO | Mensual | FRED |
-| Índice mundial de precios de alimentos | PFOODINDEXM | Mensual | FRED |
+- `src/config.py`: catálogo y credenciales de entorno.
+- `src/extraccion.py`, `src/carga_db.py`: extracción oficial y carga SQLite (12 series obligatorias).
+- `src/validar_db.py`: auditoría.
+- `sql/01_esquema.sql`: tres tablas relacionadas; `sql/06_panel_mensual.sql`: JOIN, GROUP BY, calendario mensual y LAG por serie.
+- `src/hito3.py`: análisis, calibración, evaluación y figuras reproducibles.
+- `notebooks/04_analisis_inflacion_chile.ipynb`: relato ejecutable del Hito 3; importa la fuente única anterior.
+- `dashboard/app.py`: dashboard Streamlit conectado a SQLite y a los resultados finales.
+- `resultados/`: CSV, JSON y PNG generados automáticamente.
+- `Informe_Hito3_Equipo06.pdf`: informe final de 10 páginas.
+- `Presentacion_Hito3_Equipo06.pdf` y `Defensa_Equipo06.md`: defensa de 11 láminas y banco de preguntas.
 
-## Cómo reproducir la extracción y la base de datos
+## Método y resultados
 
-1. Clonar el repositorio y entrar a la carpeta:
+IPC interanual = 100*(IPC_t/IPC_t-12 - 1). Se excluye noviembre incompleto de los promedios mensuales. Tasas y salarios (ya en variación anual) no se vuelven a diferenciar porcentualmente; dólar, Imacec y precios externos se expresan en variación interanual. No se imputan faltantes; la cuadrícula mensual completa conserva huecos. Predictores macro: TPM, Imacec y dólar rezagados 2 meses; IPC contemporáneo y rezagos 1, 3, 6 y 12 meses. Origen t refiere al último IPC conocido, publicado en t+1; se aproxima emisión al día 20 de t+1. No se disponen de vintages históricos ni calendarios exactos; evaluación pseudo fuera de muestra.
 
-   ```
-   git clone https://github.com/fernandapinto-web/coyuntura-equipo-06
-   cd coyuntura-equipo-06
-   ```
+Calibración temporal previa al test (8 orígenes trimestrales, 2019-12 a 2021-09) para ARIMA, SARIMA, Ridge, Lasso y Elastic Net. Ventana expansiva; para regresión directa t+12 solo se entrena con objetivos observados hasta t. La estandarización se ajusta dentro de cada entrenamiento. La evaluación usa 36 objetivos comunes (nov-2023 a oct-2026). La selección es por RMSE; no existe un test independiente posterior y los errores a 12 meses se solapan. La banda usa los cuantiles 10 y 90% de errores OOS y es descriptiva.
 
-2. Instalar las librerías :
+| Modelo | RMSE | MAE | R2 OOS |
+|---|---:|---:|---:|
+| Ingenuo | 3.461 | 2.154 | 0.000 |
+| ARIMA(1,1,0) | 3.335 | 2.122 | 0.071 |
+| SARIMA | 6.990 | 5.360 | -3.080 |
+| Ridge solo IPC | 2.651 | 2.046 | 0.413 |
+| Ridge macro | 2.630 | 2.061 | 0.422 |
+| Lasso solo IPC | 2.650 | 2.050 | 0.413 |
+| **Lasso macro** | **1.140** | **0.759** | **0.892** |
+| Elastic Net macro | 1.364 | 1.090 | 0.845 |
 
-   ```
-   python3 -m venv .venv
-   source .venv/bin/activate
-   python -m pip install -r requirements.txt
-   ```
+La base contiene 19.324 filas, 5.567 NULL, 12 series, 0 duplicados y 0 huérfanas. El IPC de octubre de 2026 es 4,52%. Lasso macro proyecta 4,23% para octubre de 2027 (banda empírica 3,26–5,51%). En el ajuste final, la penalización L1 deja distinto de cero solo el coeficiente estandarizado del Imacec rezagado; esto es selección predictiva inestable, no evidencia causal.
 
-3. Crear el archivo .env con las claves personales de acceso a las APIs. Se copia el archivo .env.example, se le cambia el nombre a .env y se escriben las claves propias. Las claves son gratuitas:
+## Lectura económica y alcance
 
-Banco Central de Chile: https://si3.bcentral.cl/Siete/es/Siete/API
-FRED: https://fred.stlouisfed.org/docs/api/api_key.html
+La inflación observada supera la meta del 3%; el modelo seleccionado estima moderación parcial, no retorno completo. Lasso macro reduce 89,2% el MSE frente al ingenuo y gana en los tres bloques de 12 objetivos, aunque Ridge macro es levemente mejor en el último bloque. El indicador mensual y su media móvil son descriptivos y no están desestacionalizados.
 
-El .env no se sube a GitHub.
+El código usa IPC en tasa interanual, ARIMA/SARIMA y modelos lineales regularizados. ADF no rechaza raíz unitaria para inflación en la muestra previa al test; KPSS no rechaza estacionariedad al 5%, por lo que la evidencia es inconcluyente. Los 8 orígenes de calibración son pocos y Lasso puede ser inestable con predictores correlacionados. La banda usa los mismos 36 errores empleados para comparar modelos y no constituye un intervalo calibrado independientemente.
 
-4. Descargar las series y generar la base de datos, fijando la fecha de corte:
+## Seguridad y entrega
 
-   ```
-   python src/carga_db.py --hasta 2026-10-20
-   ```
+Nunca subir `.env`, `.venv`, `data/*.db` ni respaldos. Los integrantes deben verificar sus contribuciones reales mediante commits y pull requests; identificar la versión final con el tag `hito-3` solo después de revisar y fusionar el PR.
 
-Esto descarga las 12 series desde las APIs oficiales y crea el archivo
-`data/coyuntura.db`. La carga exige que las 12 descargas terminen correctamente:
-si una falla, no reemplaza silenciosamente la base con una versión parcial. Los
-valores no observados se conservan como `NULL` para poder auditarlos. No usar
-`--demo` para resultados del informe.
-
-5. Auditar la base generada:
-
-   ```
-   python src/validar_db.py
-   ```
-
-   El control verifica las tablas `temas`, `series` y `observaciones`, las 12
-   series esperadas, cobertura temporal, faltantes, regularidad de frecuencia,
-   duplicados y observaciones sin serie asociada.
-
-6. Ejecutar los análisis:
-
-   - `notebooks/03_analisis_coyuntura.ipynb` conserva el análisis elaborado por
-     Jorge con `sql/04_series_jorge.sql`.
-   - `notebooks/04_analisis_inflacion_chile.ipynb` usa
-     `sql/05_analisis_inflacion_chile.sql` para analizar IPC, TPM, Imacec y tipo
-     de cambio. El notebook calcula la inflación interanual, mensualiza las
-     series diarias, audita faltantes y compara pronósticos directos a 12 meses
-     con un backtest de origen móvil.
-
-## Consultas SQL verificadas
-
-- `sql/02_consultas_ejemplo.sql`: `INNER JOIN`, `GROUP BY`, `LAG` y promedio
-  móvil con ventana.
-- `sql/03_join_groupby.sql`: consolidación del catálogo y agregación mensual de
-  series diarias.
-- `sql/04_series_jorge.sql`: selección con `INNER JOIN` y `WHERE` de las series
-  asignadas a Jorge.
-- `sql/05_analisis_inflacion_chile.sql`: base mensual del análisis principal;
-  combina `SELECT`, `WHERE`, `INNER JOIN`, `LEFT JOIN`, `GROUP BY`, `AVG` y
-  `LAG(12)`.
-
-## Resultado de la ejecución reproducible
-
-Con corte solicitado al **20 de octubre de 2026**, el pipeline real descargó
-las 12 series y almacenó 19.199 filas. La auditoría encontró 5.537 valores
-`NULL`, concentrados principalmente en fines de semana y feriados de las series
-diarias, sin duplicados ni observaciones huérfanas. Las fechas finales difieren
-entre series debido a sus calendarios de publicación.
-
-En el backtest preliminar de 36 pronósticos, el modelo Ridge basado solo en la
-historia de la inflación obtuvo RMSE 2,716 y MAE 2,077. El modelo ampliado con
-TPM, Imacec y tipo de cambio rezagados obtuvo RMSE 5,465 y MAE 4,310; por tanto,
-esa especificación macroeconómica no mejora al benchmark histórico. Este
-resultado usa datos revisados y no constituye evidencia causal ni una selección
-definitiva de modelo. Al seleccionar entre ambos modelos por el menor RMSE, la
-especificación de solo inflación proyecta **4,67 % interanual para septiembre de
-2027**, usando información hasta septiembre de 2026. Es una proyección
-condicional y no incorpora shocks futuros.
-
-La base SQLite y `.env` están excluidos de Git. Antes de preparar un commit se
-debe revisar que ningún archivo versionado contenga credenciales.
+Fuentes: https://si3.bcentral.cl/estadisticas/Principal1/Web_Services/documentacion.html, https://fred.stlouisfed.org/docs/api/fred/ y https://www.bcentral.cl/areas/politica-monetaria.

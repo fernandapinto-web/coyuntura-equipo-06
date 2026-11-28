@@ -1,0 +1,123 @@
+{
+  "corte": "2026-11-27",
+  "origen": "2026-10-01",
+  "objetivo": "2027-10-01",
+  "winner": "Lasso macro",
+  "pred": {
+    "Ingenuo": 4.524223830021068,
+    "ARIMA": 4.762534828139869,
+    "SARIMA": 4.232662580483965,
+    "Ridge solo IPC": 5.208220364522482,
+    "Ridge macro": 4.057448060090569,
+    "Lasso solo IPC": 5.2199789536832615,
+    "Lasso macro": 4.226550008727393,
+    "Elastic Net macro": 4.027097199130799
+  },
+  "intervalo_empirico_80": [
+    3.2550891682770935,
+    5.5118408073072285
+  ],
+  "params": {
+    "ARIMA": [
+      1,
+      1,
+      0
+    ],
+    "Elastic Net macro": [
+      1,
+      0.5
+    ],
+    "Lasso macro": 1,
+    "Lasso solo IPC": 0.001,
+    "Ridge macro": 100,
+    "Ridge solo IPC": 0.1,
+    "SARIMA": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        12
+      ]
+    ]
+  },
+  "coeficientes_estandarizados_ganador": {
+    "inflacion": 0.0,
+    "inf_lag1": 0.0,
+    "inf_lag3": 0.0,
+    "inf_lag6": 0.0,
+    "inf_lag12": -0.0,
+    "tpm_lag2": -0.0,
+    "imacec_lag2": 0.15722050377348562,
+    "dolar_lag2": -0.0
+  },
+  "cal_inicio": "2019-12-01",
+  "cal_fin": "2021-09-01",
+  "eval_inicio": "2023-11-01",
+  "eval_fin": "2026-10-01",
+  "origen_eval_inicio": "2022-11-01",
+  "origen_eval_fin": "2025-10-01",
+  "train_final": 166,
+  "n_cal": 8,
+  "latest": {
+    "inflacion": {
+      "fecha": "2026-10-01",
+      "valor": 4.524223830021068
+    },
+    "tpm": {
+      "fecha": "2026-10-01",
+      "valor": 4.5
+    },
+    "imacec": {
+      "fecha": "2026-09-01",
+      "valor": -0.06213719198756573
+    },
+    "dolar": {
+      "fecha": "2026-10-01",
+      "valor": 2.9670055478385526
+    },
+    "desempleo": {
+      "fecha": "2026-10-01",
+      "valor": 9.97653277521332
+    },
+    "salarios": {
+      "fecha": "2026-09-01",
+      "valor": 7.74290321241882
+    },
+    "wti": {
+      "fecha": "2026-10-01",
+      "valor": 67.63015273443914
+    },
+    "cobre": {
+      "fecha": "2026-10-01",
+      "valor": 35.929017460298084
+    },
+    "ipc_eeuu": {
+      "fecha": "2026-09-01",
+      "valor": 3.7172508442689933
+    },
+    "fed": {
+      "fecha": "2026-10-01",
+      "valor": 3.88
+    },
+    "ppi_eeuu": {
+      "fecha": "2026-10-01",
+      "valor": 12.790157756791288
+    },
+    "alimentos": {
+      "fecha": "2026-09-01",
+      "valor": 8.251065990031181
+    }
+  },
+  "pico": 14.084337349397579,
+  "pico_fecha": "2022-08-01",
+  "inflacion_mensual": 0.4753939607359703,
+  "brecha_meta": 1.524223830021068,
+  "media3_mensual": 0.49558572950110974,
+  "filas": 19324,
+  "faltantes": 5567
+}

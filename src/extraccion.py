@@ -44,7 +44,7 @@ def enmascarar(texto: str) -> str:
     api_key de FRED. Sin este filtro, un traceback pegado en un chat, en un
     issue de GitHub o en una captura de pantalla publica la credencial.
     """
-    for secreto in (config.FRED_API_KEY, config.BCCH_PASSWORD, config.BCCH_USUARIO):
+    for secreto in (config.FRED_API_KEY, config.BCCH_PASSWORD, config.BCCH_USUARIO, config.BCCH_TOKEN):
         if secreto:
             # requests muestra los parámetros dentro de la URL preparada. Allí
             # caracteres como '@' pueden aparecer codificados (%40), por lo que
@@ -72,22 +72,23 @@ def pedir_json(url: str, params: dict) -> dict:
 # ------------------------------------------------------------
 def extraer_serie_bcch(codigo: str, desde: str = "2010-01-01", hasta: str | None = None) -> pd.DataFrame:
     """Descarga una serie desde la API del BCCh y la devuelve como DataFrame (fecha, valor)."""
-    if not (config.BCCH_USUARIO and config.BCCH_PASSWORD):
+    if not config.BCCH_TOKEN:
         raise RuntimeError(
             "Faltan credenciales del BCCh. Copien .env.example a .env y completen "
-            "BCCH_USUARIO y BCCH_PASSWORD (registro gratuito en https://si3.bcentral.cl/Siete/es/Siete/API)."
+            "BCCH_TOKEN (registro gratuito en https://si3.bcentral.cl/Siete/es/Siete/API)."
         )
     hasta = hasta or date.today().isoformat()
     params = {
-        "user": config.BCCH_USUARIO,
-        "pass": config.BCCH_PASSWORD,
+        "token": config.BCCH_TOKEN,
         "timeseries": codigo,
         "firstdate": desde,
         "lastdate": hasta,
         "function": "GetSeries",
     }
     contenido = pedir_json(URL_BCCH, params)
-    obs = contenido.get("Series", {}).get("Obs", [])
+    if str(contenido.get("Codigo")) != "0":
+        raise RuntimeError(enmascarar(f"BCCh: código {contenido.get('Codigo')}; {contenido.get('Descripcion')}"))
+    obs = (contenido.get("Series") or {}).get("Obs", [])
     if not obs:
         raise ValueError(f"La API del BCCh no devolvió observaciones para '{codigo}'. Revisen el código de la serie.")
     df = pd.DataFrame(obs)
