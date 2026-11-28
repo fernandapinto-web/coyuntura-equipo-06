@@ -173,10 +173,10 @@ def main():
         [f"{r['desde'][:7]} a {r['hasta'][:7]}",fmt(r['Ingenuo'],3),fmt(r['Ridge macro'],3),fmt(r['Lasso macro'],3),fmt(r['Elastic Net macro'],3)] for _,r in sub.iterrows()
     ]
     story += [PageBreak(), p("6. Resultados y robustez", "H1ES"), tabla(metric_rows,[150,90,90,90]),
-              p(f"{win} reduce {100*(1-met.loc[win,'RMSE']/met.loc['Ingenuo','RMSE']):.1f}% el RMSE frente al ingenuo y su R² OOS indica {100*met.loc[win,'R2_OOS']:.1f}% menos MSE. Lasso solo IPC no mejora a Ridge solo IPC; la ganancia aparece al combinar regularización L1 con predictores macro.".replace(".",",")),
+              p(f"{win} reduce {100*(1-met.loc[win,'RMSE']/met.loc['Ingenuo','RMSE']):.1f}% el RMSE frente al ingenuo y su R² OOS indica {100*met.loc[win,'R2_OOS']:.1f}% menos MSE. Lasso solo IPC y Ridge solo IPC obtienen resultados prácticamente iguales; la ganancia aparece al combinar regularización L1 con predictores macro.".replace(".",",")),
               imagen("rmse.png", 15.8*cm, 6.5*cm),
               p("Sensibilidad por bloques de 12 objetivos", "H2ES"), tabla(block_rows,[150,75,75,75,75],font=6.9),
-              p("Lasso macro gana en los tres bloques; Ridge macro es levemente mejor en el último. No se afirma significancia estadística: hay 36 errores solapados y la selección Lasso puede ser sensible a la muestra.", "SmallES")]
+              p("Lasso macro obtiene el menor RMSE en los dos primeros bloques; Ridge macro es levemente mejor en el último. No se afirma significancia estadística: hay 36 errores solapados y la selección Lasso puede ser sensible a la muestra.", "SmallES")]
 
     # 8. Proyección y riesgos
     pred_rows=[["Modelo","Octubre 2027"]]+[[m,f"{fmt(v)} %"] for m,v in info["pred"].items()]

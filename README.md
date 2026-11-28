@@ -53,7 +53,8 @@ Para reproducir con una base ya descargada, omitir únicamente carga_db.py. Las 
 - `dashboard/app.py`: dashboard Streamlit conectado a SQLite y a los resultados finales.
 - `resultados/`: CSV, JSON y PNG generados automáticamente.
 - `Informe_Hito3_Equipo06.pdf`: informe final de 10 páginas.
-- `Presentacion_Hito3_Equipo06.pdf` y `Defensa_Equipo06.md`: defensa de 11 láminas y banco de preguntas.
+- `Presentacion_Hito3_Equipo06.pptx`, `Presentacion_Hito3_Equipo06.pdf` y `Defensa_Equipo06.md`: defensa de 11 láminas (PDF exportado del PPTX) y banco de 28 preguntas.
+- `scripts/generar_informe.py` y `scripts/generar_presentacion_pdf.py`: regeneración del informe y de una versión alternativa del PDF de la defensa a partir de los resultados. La versión final de la presentación PDF se exporta del PPTX editable.
 
 ## Método y resultados
 
@@ -76,9 +77,9 @@ La base contiene 19.324 filas, 5.567 NULL, 12 series, 0 duplicados y 0 huérfana
 
 ## Lectura económica y alcance
 
-La inflación observada supera la meta del 3%; el modelo seleccionado estima moderación parcial, no retorno completo. Lasso macro reduce 89,2% el MSE frente al ingenuo y gana en los tres bloques de 12 objetivos, aunque Ridge macro es levemente mejor en el último bloque. El indicador mensual y su media móvil son descriptivos y no están desestacionalizados.
+La inflación observada supera la meta del 3%; el modelo seleccionado estima moderación parcial, no retorno completo. Lasso macro reduce 89,2% el MSE frente al ingenuo y obtiene el menor RMSE en los dos primeros bloques de 12 objetivos; Ridge macro es levemente mejor en el último (1,029 frente a 1,073). El indicador mensual y su media móvil son descriptivos y no están desestacionalizados.
 
-El código usa IPC en tasa interanual, ARIMA/SARIMA y modelos lineales regularizados. ADF no rechaza raíz unitaria para inflación en la muestra previa al test; KPSS no rechaza estacionariedad al 5%, por lo que la evidencia es inconcluyente. Los 8 orígenes de calibración son pocos y Lasso puede ser inestable con predictores correlacionados. La banda usa los mismos 36 errores empleados para comparar modelos y no constituye un intervalo calibrado independientemente.
+El código usa IPC en tasa interanual, ARIMA/SARIMA y modelos lineales regularizados. ADF no rechaza raíz unitaria para inflación en la muestra previa al test; KPSS no rechaza estacionariedad al 5%, por lo que la evidencia es inconcluyente. En la calibración, Lasso macro (α=1 y 10) y Elastic Net macro (l1_ratio=0,5 y 0,8 con α=1) empatan en la rejilla de calibración. El código elige el primer mínimo en el orden de la rejilla, sin consultar el test. Los hiperparámetros no son únicos. Los 8 orígenes de calibración son pocos y Lasso puede ser inestable con predictores correlacionados. La banda usa los mismos 36 errores empleados para comparar modelos y no constituye un intervalo calibrado independientemente.
 
 ## Seguridad y entrega
 

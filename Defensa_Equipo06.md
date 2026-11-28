@@ -28,13 +28,13 @@
 
 **12. ¿Cómo se eligieron hiperparámetros?** Con ocho orígenes temporales anteriores al test. Ridge macro eligió alpha=100; Lasso macro alpha=1; Elastic Net eligió alpha=1 y l1_ratio=0,5. Son elecciones condicionales a la rejilla y a una calibración pequeña.
 
-**13. ¿Por qué estandarizar?** Ridge penaliza magnitudes de coeficientes. Variables en distintas escalas alterarían la penalización. StandardScaler se ajusta dentro de cada entrenamiento, nunca con datos futuros.
+**13. ¿Por qué estandarizar?** Ridge, Lasso y Elastic Net penalizan magnitudes de coeficientes. Variables en distintas escalas alterarían la penalización. StandardScaler se ajusta dentro de cada entrenamiento, nunca con datos futuros.
 
 **14. ¿Qué predictores usan?** Inflación contemporánea y rezagos 1, 3, 6 y 12. Los modelos macro añaden TPM, variación anual de Imacec y variación anual del dólar, todos rezagados dos meses. Otras series se usan como contexto.
 
 **15. ¿Por qué no usar todos los indicadores?** Parsimonia con una muestra mensual limitada y mecanismos diferenciados: demanda, política monetaria y costos importados. Añadir predictores no garantiza una mejora. No se seleccionaron por el ranking de correlaciones del período completo.
 
-**16. ¿Cómo evitaron look-ahead?** En cada origen t, el Ridge solo entrena con orígenes s tales que s+12 ≤ t. Los predictores macro están rezagados, los parámetros se calibran antes del test y se reestima en ventana expansiva. No tenemos vintages ni fechas exactas, por lo que no afirmamos ausencia absoluta de sesgo de revisión.
+**16. ¿Cómo evitaron look-ahead?** En cada origen t, las regresiones directas solo entrenan con orígenes s tales que s+12 ≤ t. Los predictores macro están rezagados, los parámetros se calibran antes del test y se reestima en ventana expansiva. No tenemos vintages ni fechas exactas, por lo que no afirmamos ausencia absoluta de sesgo de revisión.
 
 **17. ¿Cuándo se calibró y evaluó?** Ocho orígenes cada tres meses, dic. 2019–sep. 2021; evaluación de 36 orígenes nov. 2022–oct. 2025 con objetivos nov. 2023–oct. 2026. El ajuste final usa 166 filas elegibles.
 
@@ -46,7 +46,7 @@
 
 **21. ¿Cuál fue el ganador?** Lasso macro: RMSE 1,140 y MAE 0,759, frente a 3,461 y 2,154 del ingenuo. Ridge macro queda en RMSE 2,630. No se afirma significancia porque hay 36 errores solapados y no existe test independiente posterior a la selección.
 
-**22. ¿Por qué analizar subperíodos?** La media global puede esconder inestabilidad. Lasso macro gana los tres bloques de 12 objetivos, aunque Ridge macro es levemente mejor en el último. La evidencia sigue siendo descriptiva.
+**22. ¿Por qué analizar subperíodos?** La media global puede esconder inestabilidad. Entre los modelos mostrados en la tabla, Lasso macro tiene el menor RMSE en los dos primeros bloques de 12 objetivos; Ridge macro es levemente mejor en el último (1,029 frente a 1,073). La evidencia sigue siendo descriptiva.
 
 **23. ¿Cómo se calcula el intervalo?** Sumamos al pronóstico Lasso los cuantiles 10 y 90 de sus 36 errores observado menos pronosticado. Resultado 3,26–5,51 %. Es una banda descriptiva, no una cobertura probabilística garantizada.
 

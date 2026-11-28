@@ -1,4 +1,4 @@
-"""Genera la versión PDF de la defensa (11 láminas, 15 minutos)."""
+"""Genera una versión alternativa PDF de la defensa (11 láminas, 15 minutos). No sobrescribe el PDF final exportado del PPTX."""
 from __future__ import annotations
 
 import json
@@ -17,7 +17,7 @@ from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, S
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'resultados'
-PDF=ROOT/'Presentacion_Hito3_Equipo06.pdf'
+PDF=ROOT/'Presentacion_Hito3_Equipo06_alternativa.pdf'
 PAGE=(13.333*inch,7.5*inch)
 FONT_DIR=Path(matplotlib.get_data_path())/'fonts'/'ttf'
 pdfmetrics.registerFont(TTFont('DV',FONT_DIR/'DejaVuSans.ttf'))
@@ -81,7 +81,7 @@ def main():
     story += [table([['Indicador','Último dato','Lectura'],['TPM','4,50% (oct.)','canal monetario'],['Imacec','-0,06% anual (sep.)','actividad débil'],['Desempleo','9,98% (oct.)','demanda laboral'],['Dólar','+2,97% anual (oct.)','costos importados'],['Remuneraciones','+7,74% anual (sep.)','costos y demanda'],['WTI','+67,63% anual (oct.)','riesgo externo']],[220,210,300]),Spacer(1,10),p('Correlación no es causalidad: la TPM también responde a la inflación y varias series comparten shocks.','BodyD'),PageBreak()]
     #5
     slide(story,'Transformaciones y rezagos reducen comparaciones engañosas',5)
-    story += [table([['Decisión','Implementación'],['Objetivo','IPC interanual = 100 × (IPC/IPC t-12 - 1)'],['Frecuencia','diarias a promedio mensual; calendario completo'],['Disponibilidad','TPM, Imacec y dólar rezagados dos meses'],['Diagnóstico','ADF/KPSS y ACF/PACF antes del test'],['Interpretación','mecanismos económicos, no efectos causales']],[250,500]),Spacer(1,12),p('ADF no rechaza raíz unitaria para inflación anual; KPSS no rechaza estacionariedad al 5%. La evidencia es inconcluyente.','BodyD'),PageBreak()]
+    story += [table([['Decisión','Implementación'],['Objetivo','IPC interanual = 100 × (IPC(t)/IPC(t−12) − 1)'],['Frecuencia','diarias a promedio mensual; calendario completo'],['Disponibilidad','TPM, Imacec y dólar rezagados dos meses'],['Diagnóstico','ADF/KPSS y ACF/PACF antes del test'],['Interpretación','mecanismos económicos, no efectos causales']],[250,500]),Spacer(1,12),p('ADF no rechaza raíz unitaria para inflación anual; KPSS no rechaza estacionariedad al 5%. La evidencia es inconcluyente.','BodyD'),PageBreak()]
     #6
     slide(story,'Ocho modelos enfrentan exactamente los mismos 36 objetivos',6)
     rows=[['Modelo','Especificación','Parámetro']]
@@ -95,9 +95,9 @@ def main():
     slide(story,'Lasso macro domina RMSE y MAE en el período común',8)
     story += [img('rmse.png',7.2*inch,3.5*inch),table([['Modelo','RMSE','MAE','R² OOS']]+[[m,fmt(r.RMSE,3),fmt(r.MAE,3),fmt(r.R2_OOS,3)] for m,r in met.sort_values('RMSE').head(4).iterrows()],[230,130,130,130]),Spacer(1,7),p('RMSE 1,140 · MAE 0,759 · 89,2% menos MSE que el ingenuo. No hay test independiente posterior a la selección.','BodyD'),PageBreak()]
     #9
-    slide(story,'La ventaja se mantiene en los tres bloques, con cautela',9)
+    slide(story,'Lasso lidera dos de tres bloques, con cautela',9)
     block=[['Objetivos','Ingenuo','Ridge macro','Lasso macro','Elastic Net']]+[[f"{r['desde'][:7]} a {r['hasta'][:7]}",fmt(r['Ingenuo'],3),fmt(r['Ridge macro'],3),fmt(r['Lasso macro'],3),fmt(r['Elastic Net macro'],3)] for _,r in sub.iterrows()]
-    story += [table(block,[210,130,140,140,140]),Spacer(1,24),p('Lasso macro gana cada bloque de 12 objetivos; Ridge macro es levemente mejor en el último. Con 36 errores solapados no afirmamos significancia estadística.','Metric'),Spacer(1,14),p('En el ajuste final, Lasso deja distinto de cero solo el coeficiente estandarizado del Imacec rezagado. Es parsimonia predictiva, no causalidad.','BodyD'),PageBreak()]
+    story += [table(block,[210,130,140,140,140]),Spacer(1,24),p('Lasso macro tiene el menor RMSE en los dos primeros bloques; Ridge macro es levemente mejor en el último. Con 36 errores solapados no afirmamos significancia estadística.','Metric'),Spacer(1,14),p('En el ajuste final, Lasso deja distinto de cero solo el coeficiente estandarizado del Imacec rezagado. Es parsimonia predictiva, no causalidad.','BodyD'),PageBreak()]
     #10
     slide(story,'Escenario base: moderación parcial, no convergencia completa',10)
     story += [table([['Octubre 2026','Octubre 2027','Meta BCCh'],['4,52%',f"{fmt(info['pred'][win])}%",'3,00%']],[250]*3),Spacer(1,18),p(f'Banda empírica 80%: {fmt(lo)}%-{fmt(hi)}%','Metric'),Spacer(1,10),table([['Riesgos al alza','Riesgos a la baja'],['Dólar, energía y precios externos','Actividad débil y desempleo'],['Remuneraciones y persistencia','Transmisión monetaria'],['Shocks no observados','Fortalecimiento del peso']],[375,375]),Spacer(1,8),p('La banda usa cuantiles de errores OOS; es descriptiva y no garantiza cobertura.','SmallD'),PageBreak()]
