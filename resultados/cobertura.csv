@@ -1,0 +1,13 @@
+id_serie,nombre,fuente,frecuencia,unidad,filas,validas,faltantes,desde,hasta
+CPIAUCSL,IPC Estados Unidos (índice),FRED,M,índice,202,201,1,2010-01-01,2026-10-01
+F019.PPB.PRE.100.D,Cobre refinado BML,BCCH,D,USD/libra,5167,3520,1647,2012-10-05,2026-11-27
+F019.PPB.PRE.41B.M,Petróleo WTI,BCCH,M,USD/barril,202,202,0,2010-01-01,2026-10-01
+F022.TPM.TIN.D001.NO.Z.D,Tasa de Política Monetaria (TPM),BCCH,D,% anual,6172,4213,1959,2010-01-04,2026-11-27
+F032.IMC.IND.Z.Z.EP18.Z.Z.0.M,Imacec (índice),BCCH,M,índice 2018=100,201,201,0,2010-01-01,2026-09-01
+F049.DES.TAS.INE9.10.M,Tasa de desocupación,BCCH,M,%,200,200,0,2010-03-01,2026-10-01
+F073.TCO.PRE.Z.D,Tipo de cambio observado (CLP/USD),BCCH,D,CLP/USD,6172,4212,1960,2010-01-04,2026-11-27
+F074.IPC.IND.Z.EP23.C.M,IPC Chile (índice),BCCH,M,índice 2023=100,202,202,0,2010-01-01,2026-10-01
+FEDFUNDS,Tasa Fed Funds (EE.UU.),FRED,M,% anual,202,202,0,2010-01-01,2026-10-01
+G049.RMM.V12.INE23.NE.M,Índice de remuneraciones (var. anual),BCCH,M,var. % anual,201,201,0,2010-01-01,2026-09-01
+PFOODINDEXM,Índice mundial de precios de alimentos,FRED,M,índice,201,201,0,2010-01-01,2026-09-01
+PPIACO,Índice de precios al productor (EE.UU.),FRED,M,índice,202,202,0,2010-01-01,2026-10-01

@@ -22,6 +22,7 @@ load_dotenv(RAIZ / ".env")
 # Registro gratuito en: https://si3.bcentral.cl/Siete/es/Siete/API
 BCCH_USUARIO = os.getenv("BCCH_USUARIO", "")
 BCCH_PASSWORD = os.getenv("BCCH_PASSWORD", "")
+BCCH_TOKEN = os.getenv("BCCH_TOKEN", "")
 
 # --- FRED (Reserva Federal de St. Louis) ---
 # API key gratuita en: https://fred.stlouisfed.org/docs/api/api_key.html
